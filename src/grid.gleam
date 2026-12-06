@@ -36,6 +36,16 @@ pub fn at(grid: Grid(a), row: Int, col: Int) -> Result(a, Nil) {
   list_at(row, col)
 }
 
+/// Returns the width & height of a given grid
+pub fn dims(grid: Grid(a)) -> #(Int, Int) {
+  let Grid(inner) = grid
+
+  let height = list.length(inner)
+  let width = list.first(inner) |> result.map(list.length) |> result.unwrap(0)
+
+  #(width, height)
+}
+
 fn list_at(list: List(a), i: Int) -> Result(a, Nil) {
   case list {
     [x, ..] if i == 0 -> Ok(x)
