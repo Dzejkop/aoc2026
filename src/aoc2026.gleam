@@ -50,14 +50,13 @@ fn day1() -> Result(Nil, String) {
     |> day1.parse()
     |> day1.solve(day1.LeastCommon)
     |> int.to_string()
+  io.println("Part one: " <> part_one)
 
   let part_two =
     input
     |> day1.parse()
     |> day1.solve(day1.MostCommon)
     |> int.to_string()
-
-  io.println("Part one: " <> part_one)
   io.println("Part two: " <> part_two)
 
   Ok(Nil)
@@ -69,9 +68,9 @@ fn day2() -> Result(Nil, String) {
   let program = day2.parse_program(input)
 
   let part_one = day2.solve(program)
-  let part_two = day2.solve(day2.rearrange(program))
-
   io.println("Part one: " <> int.to_string(part_one))
+
+  let part_two = day2.solve(day2.rearrange(program))
   io.println("Part two: " <> int.to_string(part_two))
 
   Ok(Nil)
@@ -83,9 +82,9 @@ fn day3() -> Result(Nil, String) {
   let grid = day3.parse(input)
 
   let part_one = day3.num_squares(grid)
-  let part_two = day3.num_squares_part_two(grid)
-
   io.println("Part one: " <> int.to_string(part_one))
+
+  let part_two = day3.num_squares_part_two(grid)
   io.println("Part two: " <> int.to_string(part_two))
 
   Ok(Nil)
