@@ -47,24 +47,15 @@ fn index_fold_until(
   from initial: acc,
   with fun: fn(acc, Int, a) -> ContinueOrStop(acc),
 ) -> acc {
-  index_fold_until_inner(0, list, initial, fun)
-}
-
-fn index_fold_until_inner(
-  index i: Int,
-  over list: List(a),
-  from initial: acc,
-  with fun: fn(acc, Int, a) -> ContinueOrStop(acc),
-) -> acc {
-  case list {
-    [] -> initial
-    [first, ..rest] ->
-      case fun(initial, i, first) {
-        Continue(next_accumulator) ->
-          index_fold_until_inner(i + 1, rest, next_accumulator, fun)
-        Stop(b) -> b
+  let #(_, acc) =
+    list.fold_until(list, #(0, initial), fn(acc, x) {
+      let #(i, acc) = acc
+      case fun(acc, i, x) {
+        Continue(acc) -> Continue(#(i + 1, acc))
+        Stop(acc) -> Stop(#(i + 1, acc))
       }
-  }
+    })
+  acc
 }
 
 fn trim_wildcards(s: String) -> String {
