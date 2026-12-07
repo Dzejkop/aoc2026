@@ -4,15 +4,19 @@ import clip/opt
 import days/day1
 import days/day2
 import days/day3
+import days/day4
 import gleam/int
 import gleam/io
+import gleam/list
 import gleam/result
+import gleam/string
 import utils
 
 type Day {
   Day1
   Day2
   Day3
+  Day4
 }
 
 fn command() -> clip.Command(Day) {
@@ -29,6 +33,7 @@ fn parse_day(s: String) -> Result(Day, String) {
     "1" -> Ok(Day1)
     "2" -> Ok(Day2)
     "3" -> Ok(Day3)
+    "4" -> Ok(Day4)
     _ -> Error("Invalid day")
   }
 }
@@ -39,6 +44,7 @@ pub fn main() -> Result(Nil, String) {
     Day1 -> day1()
     Day2 -> day2()
     Day3 -> day3()
+    Day4 -> day4()
   }
 }
 
@@ -85,6 +91,25 @@ fn day3() -> Result(Nil, String) {
   io.println("Part one: " <> int.to_string(part_one))
 
   let part_two = day3.num_squares_part_two(grid)
+  io.println("Part two: " <> int.to_string(part_two))
+
+  Ok(Nil)
+}
+
+fn day4() -> Result(Nil, String) {
+  use input <- result.try(utils.try_load_input("inputs/day4.txt"))
+  let lines =
+    string.split(input, "\n")
+    |> list.filter(fn(s) { !string.is_empty(s) })
+
+  let part_one =
+    lines
+    |> list.map(day4.shortest_pattern)
+    |> list.fold(0, int.add)
+
+  io.println("Part one: " <> int.to_string(part_one))
+
+  let part_two = lines |> string.concat() |> day4.shortest_pattern()
   io.println("Part two: " <> int.to_string(part_two))
 
   Ok(Nil)
