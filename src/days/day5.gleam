@@ -13,6 +13,13 @@ pub type Button {
   Del
 }
 
+/// Returns a list of combinations possible from set of items
+pub fn combos(items: List(a), n: Int) -> List(List(a)) {
+  int.range(0, n, [], fn(acc, n) {
+    list.append(list.combinations(items, n), acc)
+  })
+}
+
 pub fn parse_button(s: String) -> Result(Button, Nil) {
   let inner = s |> string.remove_prefix("[") |> string.remove_suffix("]")
 

@@ -49,3 +49,8 @@ pub fn oct_test() {
 pub fn translate_test() {
   assert day5.translate(101, 1, 8) == 808
 }
+
+pub fn combos_test() {
+  assert day5.combos([1, 2, 3], 3)
+    == [[1, 2], [1, 3], [2, 3], [1], [2], [3], []]
+}
