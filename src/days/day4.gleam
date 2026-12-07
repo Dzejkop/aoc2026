@@ -1,9 +1,6 @@
 import gleam/bool
-import gleam/dict.{type Dict}
-import gleam/int
-import gleam/io
+import gleam/dict
 import gleam/list.{type ContinueOrStop, Continue, Stop}
-import gleam/option.{type Option, None, Some}
 import gleam/string
 
 pub fn shortest_pattern(s: String) -> Int {
@@ -67,34 +64,6 @@ fn index_fold_until_inner(
           index_fold_until_inner(i + 1, rest, next_accumulator, fun)
         Stop(b) -> b
       }
-  }
-}
-
-fn consider_pattern_position(
-  i: Int,
-  c: String,
-  slots: Dict(Int, String),
-  l: Int,
-) -> #(Dict(Int, String), Bool) {
-  let c_pos = i % l
-
-  case dict.get(slots, c_pos) {
-    Ok(occupied) if occupied != c -> #(slots, False)
-    _ -> #(dict.insert(slots, c_pos, c), True)
-  }
-}
-
-fn try_insert(
-  slots: List(Option(String)),
-  i: Int,
-  c: String,
-) -> List(Option(String)) {
-  case i, slots {
-    0, [x, ..rest] if x == Some(c) -> {
-      [Some(c), ..rest]
-    }
-    n, [x, ..rest] -> [x, ..try_insert(rest, n - 1, c)]
-    _, _ -> todo
   }
 }
 
