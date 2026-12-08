@@ -2,6 +2,7 @@ import gleam/bool
 import gleam/int
 import gleam/list
 import gleam/result
+import gleam/set
 import gleam/string
 
 pub type Button {
@@ -13,11 +14,32 @@ pub type Button {
   Del
 }
 
+pub fn possible_values_sum(btns: List(Button), n: Int) -> Int {
+  let combos = combos(btns, n)
+
+  combos
+  |> list.map(eval_buttons)
+  |> set.from_list()
+  |> set.fold(0, int.add)
+}
+
 /// Returns a list of combinations possible from set of items
 pub fn combos(items: List(a), n: Int) -> List(List(a)) {
-  int.range(0, n, [], fn(acc, n) {
-    list.append(list.combinations(items, n), acc)
+  int.range(1, n + 1, [], fn(acc, n) {
+    list.append(combinations(items, n), acc)
   })
+}
+
+pub fn combinations(items: List(a), n: Int) -> List(List(a)) {
+  use <- bool.lazy_guard(n == 1, fn() { items |> list.map(fn(x) { [x] }) })
+
+  list.flat_map(items, fn(item) {
+    combinations(items, n - 1) |> list.map(fn(lst) { [item, ..lst] })
+  })
+}
+
+pub fn parse_buttons(s: String) -> Result(List(Button), Nil) {
+  string.split(s, " ") |> list.try_map(parse_button)
 }
 
 pub fn parse_button(s: String) -> Result(Button, Nil) {
