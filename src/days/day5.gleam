@@ -14,11 +14,15 @@ pub type Button {
   Del
 }
 
-pub fn possible_values_sum(btns: List(Button), n: Int) -> Int {
+pub type Machine {
+  Machine(digits: Int)
+}
+
+pub fn possible_values_sum(m: Machine, btns: List(Button), n: Int) -> Int {
   let combos = combos(btns, n)
 
   combos
-  |> list.map(eval_buttons)
+  |> list.map(eval_buttons(m, _))
   |> set.from_list()
   |> set.fold(0, int.add)
 }
@@ -81,18 +85,33 @@ pub fn parse_button(s: String) -> Result(Button, Nil) {
   }
 }
 
-pub fn eval_buttons(btns: List(Button)) -> Int {
-  list.fold(btns, 0, with: fn(state, btn) { eval_button(state, btn) })
+pub fn eval_buttons(m: Machine, btns: List(Button)) -> Int {
+  list.fold(btns, 0, with: fn(state, btn) { eval_button(m, state, btn) })
 }
 
-pub fn eval_button(s: Int, btn: Button) -> Int {
-  case btn {
+pub fn eval_button(m: Machine, s: Int, btn: Button) -> Int {
+  let new_val = case btn {
     Add(n) -> s * 10 + n
     Mul(n) -> s * n
     Div(n) -> s / n
     Translate(a, b) -> translate(s, a, b)
     Oct -> oct(s)
     Del -> s / 10
+  }
+
+  use <- bool.guard(m.digits < 0, new_val)
+
+  let max_v = pow(10, m.digits) - 1
+  case new_val > max_v {
+    True -> s
+    False -> new_val
+  }
+}
+
+pub fn pow(a: Int, n: Int) -> Int {
+  case n {
+    0 -> 1
+    _ -> a * pow(a, n - 1)
   }
 }
 

@@ -126,7 +126,7 @@ fn day5() -> Result(Nil, String) {
     day5.parse_buttons(input) |> result.replace_error("Invalid buttons"),
   )
 
-  let part_one = day5.possible_values_sum(btns, 3)
+  let part_one = day5.possible_values_sum(day5.Machine(digits: -1), btns, 3)
   io.println("Part one: " <> int.to_string(part_one))
 
   Ok(Nil)
