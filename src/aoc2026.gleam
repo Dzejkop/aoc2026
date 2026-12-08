@@ -6,6 +6,7 @@ import days/day2
 import days/day3
 import days/day4
 import days/day5
+import days/day6
 import gleam/int
 import gleam/io
 import gleam/list
@@ -13,13 +14,8 @@ import gleam/result
 import gleam/string
 import utils
 
-type Day {
-  Day1
-  Day2
-  Day3
-  Day4
-  Day5
-}
+type Day =
+  fn() -> Result(Nil, String)
 
 fn command() -> clip.Command(Day) {
   clip.command({
@@ -32,23 +28,25 @@ fn command() -> clip.Command(Day) {
 
 fn parse_day(s: String) -> Result(Day, String) {
   case s {
-    "1" -> Ok(Day1)
-    "2" -> Ok(Day2)
-    "3" -> Ok(Day3)
-    "4" -> Ok(Day4)
-    "5" -> Ok(Day5)
+    "1" -> Ok(day1)
+    "2" -> Ok(day2)
+    "3" -> Ok(day3)
+    "4" -> Ok(day4)
+    "5" -> Ok(day5)
+    "6" -> Ok(day6)
     _ -> Error("Invalid day")
   }
 }
 
-pub fn main() -> Result(Nil, String) {
+pub fn main() {
   use day <- result.try(command() |> clip.run(argv.load().arguments))
-  case day {
-    Day1 -> day1()
-    Day2 -> day2()
-    Day3 -> day3()
-    Day4 -> day4()
-    Day5 -> day5()
+  let res = day()
+  case res {
+    Error(err) -> {
+      io.println_error(err)
+      res
+    }
+    _ -> res
   }
 }
 
@@ -131,6 +129,20 @@ fn day5() -> Result(Nil, String) {
 
   let part_two = day5.all_possible_values_with_limit(4, btns)
   io.println("Part two: " <> int.to_string(part_two))
+
+  Ok(Nil)
+}
+
+fn day6() -> Result(Nil, String) {
+  use input <- result.try(utils.try_load_input("inputs/day6.txt"))
+
+  let graph = day6.construct_graph(day6.parse_input(input))
+  use middle_node <- result.try(
+    day6.find_middle_node(graph)
+    |> result.replace_error("Failed to find middle node"),
+  )
+
+  io.println("Middle node: " <> int.to_string(middle_node))
 
   Ok(Nil)
 }
