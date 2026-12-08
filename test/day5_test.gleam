@@ -59,7 +59,7 @@ pub fn eval_button_test() {
   list.each(cases, fn(c) {
     let #(src, btn, exp) = c
 
-    assert day5.eval_button(day5.Machine(digits: -1), src, btn) == exp
+    assert day5.eval_button(src, btn) == exp
   })
 }
 
@@ -123,7 +123,8 @@ pub fn example_test() {
   let assert Ok(buttons) =
     day5.parse_buttons("[9] [*9] [/2] [1->9] [oct] [bksp]")
 
-  assert day5.possible_values_sum(day5.Machine(digits: -1), buttons, 3) == 4268
+  assert day5.possible_values_sum(buttons, 3) == 4268
+  assert day5.all_possible_values_with_limit(4, buttons) == 35_332_647
 }
 
 pub fn pow_test() {

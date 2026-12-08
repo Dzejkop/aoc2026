@@ -2,7 +2,7 @@ import gleam/bool
 import gleam/int
 import gleam/list
 import gleam/result
-import gleam/set
+import gleam/set.{type Set}
 import gleam/string
 
 pub type Button {
@@ -14,15 +14,78 @@ pub type Button {
   Del
 }
 
-pub type Machine {
-  Machine(digits: Int)
+pub fn all_possible_values_with_limit(digits: Int, btns: List(Button)) -> Int {
+  assert digits > 0
+  let limit = pow(10, digits) - 1
+
+  explore_initial(btns, limit)
 }
 
-pub fn possible_values_sum(m: Machine, btns: List(Button), n: Int) -> Int {
+fn explore_initial(btns: List(Button), limit: Int) -> Int {
+  // initial candidates are just the starting buttons + no press
+  let candidates = btns |> list.map(fn(x) { [x] })
+  let candidates = [[], ..candidates]
+
+  // initial explored set - if we hit a value from here again, no need to explore it again
+  let explored = candidates |> list.map(eval_buttons) |> set.from_list()
+
+  let exploration = Exploration(btns:, limit:, candidates:, explored:)
+  let exploration = explore(exploration)
+
+  exploration.explored |> set.fold(0, int.add)
+}
+
+type Exploration {
+  Exploration(
+    btns: List(Button),
+    limit: Int,
+    candidates: List(List(Button)),
+    explored: Set(Int),
+  )
+}
+
+/// Explores out possible options from a given position
+///
+///
+fn explore(e: Exploration) -> Exploration {
+  case e.candidates {
+    [] -> e
+
+    [candidate, ..rest] -> {
+      // for every button, we consider a new candidate based on this one + the new button
+      // we then evaluate it - if the value is over limit, it is to be abandoned and NOT RECOREDED
+      // otherwise we try & record it - if set already has this value, abandon it
+
+      let #(new_candidates, new_explored) =
+        e.btns
+        |> list.fold(#(rest, e.explored), fn(acc, btn) {
+          // TODO: Not efficient
+          let new_candidate = list.append(candidate, [btn])
+
+          let v = eval_buttons(new_candidate)
+
+          // dropped & not recorded
+          use <- bool.guard(v > e.limit, acc)
+          // we've already explored this value
+          use <- bool.guard(set.contains(e.explored, v), acc)
+
+          let #(candidates, explored) = acc
+
+          #([new_candidate, ..candidates], set.insert(explored, v))
+        })
+
+      explore(
+        Exploration(..e, candidates: new_candidates, explored: new_explored),
+      )
+    }
+  }
+}
+
+pub fn possible_values_sum(btns: List(Button), n: Int) -> Int {
   let combos = combos(btns, n)
 
   combos
-  |> list.map(eval_buttons(m, _))
+  |> list.map(eval_buttons)
   |> set.from_list()
   |> set.fold(0, int.add)
 }
@@ -85,26 +148,18 @@ pub fn parse_button(s: String) -> Result(Button, Nil) {
   }
 }
 
-pub fn eval_buttons(m: Machine, btns: List(Button)) -> Int {
-  list.fold(btns, 0, with: fn(state, btn) { eval_button(m, state, btn) })
+pub fn eval_buttons(btns: List(Button)) -> Int {
+  list.fold(btns, 0, with: fn(state, btn) { eval_button(state, btn) })
 }
 
-pub fn eval_button(m: Machine, s: Int, btn: Button) -> Int {
-  let new_val = case btn {
+pub fn eval_button(s: Int, btn: Button) -> Int {
+  case btn {
     Add(n) -> s * 10 + n
     Mul(n) -> s * n
     Div(n) -> s / n
     Translate(a, b) -> translate(s, a, b)
     Oct -> oct(s)
     Del -> s / 10
-  }
-
-  use <- bool.guard(m.digits < 0, new_val)
-
-  let max_v = pow(10, m.digits) - 1
-  case new_val > max_v {
-    True -> s
-    False -> new_val
   }
 }
 
