@@ -5,6 +5,7 @@ import days/day1
 import days/day2
 import days/day3
 import days/day4
+import days/day5
 import gleam/int
 import gleam/io
 import gleam/list
@@ -17,6 +18,7 @@ type Day {
   Day2
   Day3
   Day4
+  Day5
 }
 
 fn command() -> clip.Command(Day) {
@@ -34,6 +36,7 @@ fn parse_day(s: String) -> Result(Day, String) {
     "2" -> Ok(Day2)
     "3" -> Ok(Day3)
     "4" -> Ok(Day4)
+    "5" -> Ok(Day5)
     _ -> Error("Invalid day")
   }
 }
@@ -45,6 +48,7 @@ pub fn main() -> Result(Nil, String) {
     Day2 -> day2()
     Day3 -> day3()
     Day4 -> day4()
+    Day5 -> day5()
   }
 }
 
@@ -111,6 +115,19 @@ fn day4() -> Result(Nil, String) {
 
   let part_two = lines |> string.concat() |> day4.shortest_pattern()
   io.println("Part two: " <> int.to_string(part_two))
+
+  Ok(Nil)
+}
+
+fn day5() -> Result(Nil, String) {
+  use input <- result.try(utils.try_load_input("inputs/day5.txt"))
+
+  use btns <- result.try(
+    day5.parse_buttons(input) |> result.replace_error("Invalid buttons"),
+  )
+
+  let part_one = day5.possible_values_sum(btns, 3)
+  io.println("Part one: " <> int.to_string(part_one))
 
   Ok(Nil)
 }

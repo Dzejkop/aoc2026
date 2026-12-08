@@ -19,6 +19,23 @@ pub fn parse_button_test() {
   })
 }
 
+pub fn parse_buttons_test() {
+  assert day5.parse_buttons(
+      "[1->9] [oct] [*9] [3] [0->9] [bksp] [/2] [*8] [7]\n",
+    )
+    == Ok([
+      Translate(1, 9),
+      Oct,
+      Mul(9),
+      Add(3),
+      Translate(0, 9),
+      Del,
+      Div(2),
+      Mul(8),
+      Add(7),
+    ])
+}
+
 pub fn eval_button_test() {
   let cases = [
     #(0, Add(5), 5),
@@ -31,7 +48,12 @@ pub fn eval_button_test() {
     #(123, Oct, 173),
     #(173, Oct, 255),
     #(173, Del, 17),
+    #(17, Del, 1),
+    #(1, Del, 0),
+    #(0, Del, 0),
     #(101, Translate(1, 8), 808),
+    #(101, Translate(0, 8), 181),
+    #(0, Translate(0, 8), 8),
   ]
 
   list.each(cases, fn(c) {

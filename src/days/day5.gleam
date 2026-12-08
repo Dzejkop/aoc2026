@@ -39,7 +39,7 @@ pub fn combinations(items: List(a), n: Int) -> List(List(a)) {
 }
 
 pub fn parse_buttons(s: String) -> Result(List(Button), Nil) {
-  string.split(s, " ") |> list.try_map(parse_button)
+  s |> string.trim() |> string.split(" ") |> list.try_map(parse_button)
 }
 
 pub fn parse_button(s: String) -> Result(Button, Nil) {
@@ -107,6 +107,11 @@ pub fn oct(n: Int) -> Int {
 // NOTE: We assume here that a & b are both single digits
 // It makes this function much simpler
 pub fn translate(s: Int, a: Int, b: Int) -> Int {
+  use <- bool.guard(s == a, b)
+  translate_inner(s, a, b)
+}
+
+fn translate_inner(s: Int, a: Int, b: Int) -> Int {
   use <- bool.guard(s == 0, 0)
 
   assert a < 10
@@ -116,7 +121,7 @@ pub fn translate(s: Int, a: Int, b: Int) -> Int {
   let n = s / 10
 
   case r == a {
-    True -> b + translate(n, a, b) * 10
-    False -> r + translate(n, a, b) * 10
+    True -> b + translate_inner(n, a, b) * 10
+    False -> r + translate_inner(n, a, b) * 10
   }
 }
