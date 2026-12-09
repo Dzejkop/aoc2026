@@ -7,6 +7,7 @@ import days/day3
 import days/day4
 import days/day5
 import days/day6
+import gleam/dict
 import gleam/int
 import gleam/io
 import gleam/list
@@ -143,6 +144,25 @@ fn day6() -> Result(Nil, String) {
   )
 
   io.println("Middle node: " <> int.to_string(middle_node))
+
+  let known_points =
+    dict.new()
+    |> dict.insert(1, #(47, 30))
+    |> dict.insert(2, #(29, 59))
+    |> dict.insert(3, #(56, 35))
+
+  let sought = 2026
+
+  let coords = day6.triangulate(graph, known_points, sought)
+
+  io.println(
+    "Coords of "
+    <> int.to_string(sought)
+    <> " are: "
+    <> int.to_string(coords.0)
+    <> ","
+    <> int.to_string(coords.1),
+  )
 
   Ok(Nil)
 }

@@ -85,4 +85,24 @@ pub fn example_test() {
   assert distance_map == expected_map
 
   assert day6.find_middle_node(graph) == Ok(6)
+
+  assert day6.pick_edge(graph) == #(2, 4)
+
+  assert day6.edge_nodes(graph, #(2, 4)) == [2, 9, 4]
+
+  assert day6.walk_edge(graph, #(2, 4), [7, 6, 4])
+    == dict.new()
+    |> dict.insert(7, #(0, 2))
+    |> dict.insert(6, #(1, 1))
+    |> dict.insert(4, #(2, 0))
+
+  let known_points =
+    dict.new()
+    |> dict.insert(1, #(11, 20))
+    |> dict.insert(2, #(10, 22))
+    |> dict.insert(3, #(12, 20))
+
+  let sough_point = 7
+
+  assert day6.triangulate(graph, known_points, sough_point) == #(12, 22)
 }
